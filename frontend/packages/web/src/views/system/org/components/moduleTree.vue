@@ -344,26 +344,29 @@
   async function handleDelete(option: CrmTreeNodeData) {
     const offspringIds = [option.id, ...getSpringIds((option as CrmTreeNodeData).children)];
     const isNotAllow = await checkDeleteDepartment(offspringIds);
+    if (!isNotAllow) {
+      Message.warning(t('org.deleteExistUserDepartment'));
+      return;
+    }
     openModal({
       type: 'error',
       title: t('common.deleteConfirmTitle', { name: characterLimit(option.name) }),
-      content: !isNotAllow ? t('org.deleteExistUserDepartment') : t('org.deleteDepartmentContent'),
-      positiveText: !isNotAllow ? t('org.ok') : t('common.confirm'),
-      negativeText: !isNotAllow ? '' : t('common.cancel'),
+      content: t('org.deleteDepartmentContent'),
+      positiveText: t('common.confirm'),
+      negativeText: t('common.cancel'),
       positiveButtonProps: {
-        type: !isNotAllow ? 'primary' : 'error',
+        type: 'error',
         size: 'medium',
       },
       onPositiveClick: async () => {
         try {
-          if (isNotAllow) {
-            await deleteDepartment(offspringIds);
-            Message.success(t('common.deleteSuccess'));
-            initTree(true);
-          }
+          await deleteDepartment(offspringIds);
+          Message.success(t('common.deleteSuccess'));
+          initTree(true);
         } catch (error) {
           // eslint-disable-next-line no-console
           console.log(error);
+          Message.error(t('common.deleteFailed'));
         }
       },
     });
