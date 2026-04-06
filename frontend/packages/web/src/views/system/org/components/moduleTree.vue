@@ -361,9 +361,10 @@
             Message.success(t('common.deleteSuccess'));
             initTree(true);
           }
-        } catch (error) {
-          // eslint-disable-next-line no-console
-          console.log(error);
+        } catch (error: any) {
+          // 显示后端返回的错误提示，让用户知道删除失败的原因
+          const errorMsg = error?.message || error || t('common.deleteFailed');
+          Message.error(errorMsg);
         }
       },
     });
